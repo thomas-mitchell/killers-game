@@ -6,6 +6,7 @@ __lua__
 #include engine/camera.lua
 #include engine/animation.lua
 #include engine/input.lua
+#include engine/actor.lua
 #include engine/tools.lua
 #include engine/debug.lua
 
