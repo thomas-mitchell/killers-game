@@ -20,7 +20,7 @@ function draw_game()
 
 	--debug_show_occupied()
 
-	--debug_draw_cpu()
+	debug_draw_cpu()
 
 	print(debug_message, 0, 0, 8)
 end

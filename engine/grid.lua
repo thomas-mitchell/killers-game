@@ -27,12 +27,12 @@ function load_map(_m)
                 player.x, player.y = i, j
                 grid[i][j].occupant = player
                 mset(i, j, 0) -- remove from map
-            elseif mget(i, j) == 8 then
+            elseif mget(i, j) == 9 then
                 -- found killer
                 local killer = {
                     x = i,
                     y = j,
-                    sprite = 8
+                    sprite = 9
                 }
                 killers[#killers + 1] = killer
                 grid[i][j].occupant = killer
