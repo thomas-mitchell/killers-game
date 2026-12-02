@@ -39,6 +39,7 @@ function update_player()
 		animation_timer = 0
 		reset_offsets()
 		_upd = update_game
+		update_game()
 	end
 end
 

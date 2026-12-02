@@ -48,7 +48,7 @@ function process_input(_i)
 		_new_y = cam.y + _delta_y
 
 		if _player_moved then
-			calculate_tiles_los(player.x, player.y)
+			visible_tiles = calculate_tiles_los(player.x, player.y)
 
 			if is_valid_camera_pos(_new_x, _new_y)
 					and is_camera_move_triggered(_delta_x, _delta_y) then

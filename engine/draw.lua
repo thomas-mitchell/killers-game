@@ -20,7 +20,7 @@ function draw_game()
 
 	--debug_show_occupied()
 
-	--cpu use
+	--debug cpu use
 	print("cpu: " .. stat(1) * 100 .. "%", 0, 8, 7)
 
 	print(debug_message, 0, 0, 8)
@@ -46,17 +46,23 @@ function draw_map()
 end
 
 function draw_map_los()
-	local los_range = 15
+	-- local los_range = 15
 
-	for i=player.x - los_range, player.x + los_range do
-		if is_valid_map_pos(i, player.y) then
-			for j=player.y - los_range, player.y + los_range do
-				if is_valid_map_pos(i, j) and grid[i][j].visible then
-					local position = get_tile_pixel_position(i, j)
-					spr(grid[i][j].tile, position[1], position[2], 1, 1)
-				end
-			end
-		end
+	-- for i=player.x - los_range, player.x + los_range do
+	-- 	if is_valid_map_pos(i, player.y) then
+	-- 		for j=player.y - los_range, player.y + los_range do
+	-- 			if is_valid_map_pos(i, j) and grid[i][j].visible then
+	-- 				local position = get_tile_pixel_position(i, j)
+	-- 				spr(grid[i][j].tile, position[1], position[2], 1, 1)
+	-- 			end
+	-- 		end
+	-- 	end
+	-- end
+
+	for i=1, #visible_tiles do
+		local tile = visible_tiles[i]
+		local position = get_tile_pixel_position(tile.x, tile.y)
+		spr(tile.tile, position[1], position[2], 1, 1)
 	end
 end
 

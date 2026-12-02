@@ -1,5 +1,6 @@
 function calculate_tiles_los(x, y)
     local los_range = 15
+    local visible = {}
 
 	for i=player.x - los_range, player.x + los_range do
 		if is_valid_map_pos(i, player.y) then
@@ -7,6 +8,7 @@ function calculate_tiles_los(x, y)
                 if is_valid_map_pos(i, j) then
                     if bresenham_has_los(player.x, player.y, i, j) then
                         grid[i][j].visible = true
+                        add(visible, grid[i][j])
                     else
                         grid[i][j].visible = false
                     end
@@ -14,6 +16,8 @@ function calculate_tiles_los(x, y)
 			end
 		end
 	end
+
+    return visible
 end
 
 function bresenham_has_los(x1,y1,x2,y2)
