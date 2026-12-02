@@ -20,8 +20,7 @@ function draw_game()
 
 	--debug_show_occupied()
 
-	--debug cpu use
-	print("cpu: " .. stat(1) * 100 .. "%", 0, 8, 7)
+	--debug_draw_cpu()
 
 	print(debug_message, 0, 0, 8)
 end

@@ -1,3 +1,15 @@
+
+debug_max_cpu = 0
+function debug_draw_cpu()
+	local cpu = stat(1) * 100
+	
+	if t > 10 then
+		debug_max_cpu = max(debug_max_cpu, cpu)
+	end
+	print("cpu: " .. cpu .. "%", 0, 8, 7)
+	print("max: " .. debug_max_cpu .. "%", 0, 16, 7)
+end
+
 function debug_show_occupied()
 	for i = cam.min_x, cam.min_x + map_width - 1 do
 		for j = cam.min_y, cam.min_y + map_height - 1 do
