@@ -13,23 +13,13 @@ function find_path(start_x,start_y,end_x,end_y)
 	_start.f_score=_start.g_score+_start.h_score
 	--_start.came_from=nil
 	
-	add(_open,_start)
+	heap_push(_open,_start)
 	_open_lookup[_start]=true
-	
+
 	while #_open>0 do
-		--find lowest f score cell
-		local _q=_open[1]
-		for i=2,#_open do
-			local _n=_open[i]
-			if _n.f_score<_q.f_score 
-				or (_n.f_score==_q.f_score and _n.h_score<_q.h_score)
-				then
-				_q=_open[i]
-			end
-		end
-		
-		-- remove q from open list
-		del(_open,_q)
+		--take lowest f score cell
+		--off the open list
+		local _q=heap_pop(_open)
 		_open_lookup[_q]=nil
 		
 		--check if q is goal
@@ -68,8 +58,12 @@ function find_path(start_x,start_y,end_x,end_y)
 						_n.f_score=_n.g_score+_n.h_score
 						
 						if not _in_open then
-						 add(_open,_n)
+						 heap_push(_open,_n)
 						 _open_lookup[_n]=true
+						else
+						 --score went down, move
+						 --it up the heap
+						 heap_sift_up(_open,_n.heap_index)
 						end
 					end --process neighbour
 				end --not blocked
@@ -79,6 +73,74 @@ function find_path(start_x,start_y,end_x,end_y)
 	
 	reset_grid_path()
 	return nil
+end
+
+--binary min-heap of cells for
+--the a* open list, ordered by
+--f score, then h score.
+--each cell stores its position
+--in cell.heap_index so its score
+--can be lowered in place.
+function heap_less(a,b)
+	return a.f_score<b.f_score
+		or (a.f_score==b.f_score and a.h_score<b.h_score)
+end
+
+function heap_push(heap,cell)
+	heap[#heap+1]=cell
+	heap_sift_up(heap,#heap)
+end
+
+--move the cell at i up until
+--its parent is not larger
+function heap_sift_up(heap,i)
+	local cell=heap[i]
+	while i>1 do
+		local p=i\2
+		local parent=heap[p]
+		if not heap_less(cell,parent) then
+			break
+		end
+		heap[i]=parent
+		parent.heap_index=i
+		i=p
+	end
+	heap[i]=cell
+	cell.heap_index=i
+end
+
+--remove and return the smallest
+--cell
+function heap_pop(heap)
+	local top=heap[1]
+	local n=#heap
+	local last=heap[n]
+	heap[n]=nil
+	n-=1
+
+	if n>0 then
+		--sift last down from the root
+		local i=1
+		while true do
+			local c=i*2
+			if c>n then
+				break
+			end
+			if c<n and heap_less(heap[c+1],heap[c]) then
+				c+=1
+			end
+			if not heap_less(heap[c],last) then
+				break
+			end
+			heap[i]=heap[c]
+			heap[i].heap_index=i
+			i=c
+		end
+		heap[i]=last
+		last.heap_index=i
+	end
+
+	return top
 end
 
 function is_blocked(_start,_end)
