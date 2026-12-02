@@ -14,8 +14,12 @@
 --   check after the anchor. offsets are stored ring by
 --   ring, so an anchor is always processed before the
 --   offsets that use it. index 0 is the viewer's cell.
+--
+-- los_ring_end[d] = index of the last offset in ring d,
+-- so a search can stop at the furthest ring it needs.
 function build_los_table(r)
     los_order = {}
+    los_ring_end = { [0] = 0 }
     local index = { [0] = 0 }
     local lines = { [0] = {} }
 
@@ -49,6 +53,8 @@ function build_los_table(r)
                 end
             end
         end
+
+        los_ring_end[d] = #los_order
     end
 
     -- los_pass[k]: offset k is visible and does not
@@ -103,7 +109,11 @@ function calculate_tiles_los(x, y)
     local pass, order = los_pass, los_order
     local visible = { grid[x][y] }
 
-    for k = 1, #order do
+    -- furthest ring that still reaches into the box
+    -- (never more than los_range, as the box is clamped)
+    local rings = max(max(x - start_x, end_x - x), max(y - start_y, end_y - y))
+
+    for k = 1, los_ring_end[rings] do
         local o = order[k]
         local tx, ty = x + o[1], y + o[2]
         local lit = false

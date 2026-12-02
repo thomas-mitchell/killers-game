@@ -60,8 +60,14 @@ function draw_map_los()
 
 	for i=1, #visible_tiles do
 		local tile = visible_tiles[i]
-		local position = get_tile_pixel_position(tile.x, tile.y)
-		spr(tile.tile, position[1], position[2], 1, 1)
+		local cam_pos = get_camera_pixel_position()
+		local _cam_x = cam_pos[1]
+		local _cam_y = cam_pos[2]
+
+		local _px = tile.x * 8 - _cam_x
+		local _py = tile.y * 8 - _cam_y
+
+		spr(tile.tile, _px, _py, 1, 1)
 	end
 end
 

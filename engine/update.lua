@@ -18,6 +18,13 @@ end
 
 function update_player()
 	update_button_buffer()
+
+	--update los one frame after pathfinding calculations
+	if los_dirty then
+		visible_tiles = calculate_tiles_los(player.x, player.y)
+		los_dirty = false
+	end
+
 	animation_timer = min(animation_timer + 0.125, 1)
 
 	if cam.animation then
