@@ -57,6 +57,26 @@ function build_los_table(r)
         los_ring_end[d] = #los_order
     end
 
+    -- o[5]: indices of the neighbours of each offset that
+    -- face the viewer (horizontal, vertical, diagonal).
+    -- they are never in a further ring, so their pass
+    -- values are always set before the wall pass reads
+    -- them. done after the loop, as a neighbour can be in
+    -- the same ring but come later in it.
+    for o in all(los_order) do
+        local dx, dy, near = o[1], o[2], {}
+        local sx, sy = sgn(dx), sgn(dy)
+        if (dx == 0) sx = 0
+        if (dy == 0) sy = 0
+        for n in all({ { dx - sx, dy }, { dx, dy - sy }, { dx - sx, dy - sy } }) do
+            local i = index[n[1] * 64 + n[2]]
+            if i != index[dx * 64 + dy] and count(near, i) == 0 then
+                add(near, i)
+            end
+        end
+        o[5] = near
+    end
+
     -- los_pass[k]: offset k is visible and does not
     -- block sight
     los_pass = { [0] = true }
@@ -113,14 +133,18 @@ function calculate_tiles_los(x, y)
     -- (never more than los_range, as the box is clamped)
     local rings = max(max(x - start_x, end_x - x), max(y - start_y, end_y - y))
 
+    -- opaque cells in the box that the lines could not
+    -- reach, for the wall pass below
+    local dark = {}
+
     for k = 1, los_ring_end[rings] do
         local o = order[k]
         local tx, ty = x + o[1], y + o[2]
+        local inbox = tx >= start_x and tx <= end_x
+                and ty >= start_y and ty <= end_y
         local lit = false
 
-        if tx >= start_x and tx <= end_x
-                and ty >= start_y and ty <= end_y
-                and pass[o[3]] then
+        if inbox and pass[o[3]] then
             lit = true
             local rest = o[4]
             for i = 1, #rest, 2 do
@@ -137,6 +161,24 @@ function calculate_tiles_los(x, y)
             pass[k] = not cell.opaque
         else
             pass[k] = false
+            if inbox and grid[tx][ty].opaque then
+                dark[#dark + 1] = k
+            end
+        end
+    end
+
+    -- wall pass: an opaque cell is visible if a neighbour
+    -- facing the viewer is visible floor. this shows whole
+    -- walls the player stands beside, while a bump in the
+    -- wall still hides the floor (and so the wall) behind
+    -- it. pass[] is left false, as walls block sight.
+    for k in all(dark) do
+        local o = order[k]
+        for n in all(o[5]) do
+            if pass[n] then
+                visible[#visible + 1] = grid[x + o[1]][y + o[2]]
+                break
+            end
         end
     end
 
