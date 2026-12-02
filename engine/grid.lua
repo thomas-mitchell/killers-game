@@ -40,6 +40,7 @@ function load_map(_m)
             end
 
             grid[i][j].tile = mget(i, j)
+            grid[i][j].opaque = fget(grid[i][j].tile, 1)
         end
     end
 

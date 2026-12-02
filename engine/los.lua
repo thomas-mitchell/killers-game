@@ -1,68 +1,134 @@
-function calculate_tiles_los(x, y)
-    local los_range = 15
-    local visible = {}
+-- line of sight, using a table precomputed once at init.
+--
+-- a tile is visible if every cell strictly between the
+-- viewer and the tile (on its bresenham line) is clear.
+-- many lines share a prefix with a shorter line, so for
+-- each offset we store an "anchor": the furthest cell on
+-- its line whose own line is an exact prefix of it. at
+-- runtime the anchor's result is reused and only the
+-- remaining cells are checked. results are identical to
+-- tracing every line in full.
+--
+-- los_order[k] = { dx, dy, anchor index, rest }
+--   rest: flat list {x1,y1,x2,y2,...} of cells still to
+--   check after the anchor. offsets are stored ring by
+--   ring, so an anchor is always processed before the
+--   offsets that use it. index 0 is the viewer's cell.
+function build_los_table(r)
+    los_order = {}
+    local index = { [0] = 0 }
+    local lines = { [0] = {} }
 
-    local start_x = max(player.x - los_range, max(cam.x - 1, cam.min_x))
-    local end_x = min(player.x + los_range, min(cam.x + 16, cam.min_x + map_width - 1))
-    local start_y = max(player.y - los_range, max(cam.y - 1, cam.min_y))
-    local end_y = min(player.y + los_range, min(cam.y + 16, cam.min_y + map_height - 1))
+    for d = 1, r do
+        for dx = -d, d do
+            for dy = -d, d do
+                if max(abs(dx), abs(dy)) == d then
+                    local ln = los_line(dx, dy)
+                    local anchor, first = 0, 1
 
-    for i = start_x, end_x do
-        if is_valid_map_pos(i, player.y) then
-            for j = start_y, end_y do
-                if is_valid_map_pos(i, j) then
-                    if bresenham_has_los(player.x, player.y, i, j) then
-                        grid[i][j].visible = true
-                        add(visible, grid[i][j])
-                    else
-                        grid[i][j].visible = false
+                    -- find the furthest cell whose line is a
+                    -- prefix of this one
+                    for i = #ln - 1, 1, -2 do
+                        local key = ln[i] * 64 + ln[i + 1]
+                        if is_los_prefix(lines[key], ln) then
+                            anchor, first = index[key], i + 2
+                            break
+                        end
                     end
+
+                    local rest = {}
+                    for i = first, #ln do
+                        rest[#rest + 1] = ln[i]
+                    end
+
+                    los_order[#los_order + 1] = { dx, dy, anchor, rest }
+
+                    local key = dx * 64 + dy
+                    index[key] = #los_order
+                    lines[key] = ln
                 end
             end
         end
     end
 
-    return visible
+    -- los_pass[k]: offset k is visible and does not
+    -- block sight
+    los_pass = { [0] = true }
 end
 
-function bresenham_has_los(x1, y1, x2, y2)
-    local dx = abs(x2 - x1)
-    local dy = -abs(y2 - y1)
-    local sx = x1 < x2 and 1 or -1
-    local sy = y1 < y2 and 1 or -1
-    local err = dx + dy
+-- cells strictly between 0,0 and dx,dy on the bresenham
+-- line, as a flat list {x1,y1,x2,y2,...}
+function los_line(dx, dy)
+    local cells = {}
+    local x, y = 0, 0
+    local adx, ady = abs(dx), -abs(dy)
+    local sx = dx > 0 and 1 or -1
+    local sy = dy > 0 and 1 or -1
+    local err = adx + ady
 
     while true do
-        if x1 == x2 and y1 == y2 then
-            return true
-        end
-
         local e2 = 2 * err
-
-        if e2 >= dy then
-            err += dy
-            x1 += sx
+        if e2 >= ady then
+            err += ady
+            x += sx
         end
-
-        if e2 <= dx then
-            err += dx
-            y1 += sy
+        if e2 <= adx then
+            err += adx
+            y += sy
         end
-
-        if x1 == x2 and y1 == y2 then
-            return true
+        if x == dx and y == dy then
+            return cells
         end
+        cells[#cells + 1] = x
+        cells[#cells + 1] = y
+    end
+end
 
-        if blocks_los(x1, y1) then
+-- true if line a is the start of line b
+function is_los_prefix(a, b)
+    for i = 1, #a do
+        if a[i] != b[i] then
             return false
         end
     end
+    return true
 end
 
-function blocks_los(x, y)
-    if fget(grid[x][y].tile, 1) then
-        return true
+function calculate_tiles_los(x, y)
+    local start_x = max(x - los_range, max(cam.x - 1, cam.min_x))
+    local end_x = min(x + los_range, min(cam.x + 16, cam.min_x + map_width - 1))
+    local start_y = max(y - los_range, max(cam.y - 1, cam.min_y))
+    local end_y = min(y + los_range, min(cam.y + 16, cam.min_y + map_height - 1))
+
+    local pass, order = los_pass, los_order
+    local visible = { grid[x][y] }
+
+    for k = 1, #order do
+        local o = order[k]
+        local tx, ty = x + o[1], y + o[2]
+        local lit = false
+
+        if tx >= start_x and tx <= end_x
+                and ty >= start_y and ty <= end_y
+                and pass[o[3]] then
+            lit = true
+            local rest = o[4]
+            for i = 1, #rest, 2 do
+                if grid[x + rest[i]][y + rest[i + 1]].opaque then
+                    lit = false
+                    break
+                end
+            end
+        end
+
+        if lit then
+            local cell = grid[tx][ty]
+            visible[#visible + 1] = cell
+            pass[k] = not cell.opaque
+        else
+            pass[k] = false
+        end
     end
 
-    return false
+    return visible
 end
