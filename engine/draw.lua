@@ -4,7 +4,8 @@ end
 
 function draw_game()
 	cls()
-	draw_map()
+	--draw_map()
+	draw_map_los()
 
 	--debug killer paths
 	for i = 1, #killers do
@@ -42,6 +43,21 @@ function draw_map()
 	end
 
 	map(map_x, map_y, offset_x, offset_y, 18, 18)
+end
+
+function draw_map_los()
+	local los_range = 15
+
+	for i=player.x - los_range, player.x + los_range do
+		if is_valid_map_pos(i, player.y) then
+			for j=player.y - los_range, player.y + los_range do
+				if is_valid_map_pos(i, j) and bresenham_has_los(player.x, player.y, i, j) then
+					local position = get_tile_pixel_position(i, j)
+					spr(grid[i][j].tile, position[1], position[2], 1, 1)
+				end
+			end
+		end
+	end
 end
 
 function draw_actor(actor)

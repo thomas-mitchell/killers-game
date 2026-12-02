@@ -38,6 +38,8 @@ function load_map(_m)
                 grid[i][j].occupant = killer
                 mset(i, j, 0) -- remove from map
             end
+
+            grid[i][j].tile = mget(i, j)
         end
     end
 

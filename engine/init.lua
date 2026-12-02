@@ -19,7 +19,7 @@ function _init()
 	map_width=32 --simplify to map_size?
 	map_height=32
 	map_coords={{0,0},{32,0}}
-	load_map(1)
+	load_map(2)
 	
 	button_buffer=-1
 end
