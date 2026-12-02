@@ -1,3 +1,21 @@
+function calculate_tiles_los(x, y)
+    local los_range = 15
+
+	for i=player.x - los_range, player.x + los_range do
+		if is_valid_map_pos(i, player.y) then
+			for j=player.y - los_range, player.y + los_range do
+                if is_valid_map_pos(i, j) then
+                    if bresenham_has_los(player.x, player.y, i, j) then
+                        grid[i][j].visible = true
+                    else
+                        grid[i][j].visible = false
+                    end
+                end  
+			end
+		end
+	end
+end
+
 function bresenham_has_los(x1,y1,x2,y2)
     local dx=abs(x2-x1)
     local dy=-abs(y2-y1)
