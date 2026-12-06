@@ -8,9 +8,6 @@ function load_map(_m)
     cam.max_x = cam.min_x + map_width - 16
     cam.max_y = cam.min_y + map_height - 16
 
-    cam.x = cam.min_x
-    cam.y = cam.min_y
-
     -- populate grid
     player.x, player.y = 0, 0
     grid = {}
@@ -43,6 +40,10 @@ function load_map(_m)
             grid[i][j].opaque = fget(grid[i][j].tile, 1)    -- opaque == blocks los
         end
     end
+
+    -- position camera
+    cam.x = clamp(player.x - 8, cam.min_x, cam.max_x)
+    cam.y = clamp(player.y - 8, cam.min_y, cam.max_y)
 
     -- populate neighbour cells
     for i = map_x, map_x + map_width - 1 do
