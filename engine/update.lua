@@ -28,15 +28,24 @@ function process_input(_i)
 
 		if is_valid_map_pos(_new_x, _new_y) then
 			local _tile = mget(_new_x, _new_y)
-			if fget(_tile, 0) then
+			local _occupant = grid[_new_x][_new_y].occupant
+			if _occupant then
+				if _occupant.type == "killer" then
+					--handle killer collision
+					bump_actor(player, _delta_x, _delta_y, _tile)
+					_action_cost = player.attack_cost
+					sfx(player_attack_sound)
+					_upd = update_world
+				end
+			elseif fget(_tile, 0) then
 				--blocked
 				bump_actor(player, _delta_x, _delta_y, _tile)
 				_upd = update_world
 			else
 				--not blocked
 				move_actor(player, _delta_x, _delta_y)
-				sfx(player_walk_sound)
 				_action_cost = player.move_cost
+				sfx(player_walk_sound)
 				_player_moved = true
 
 				_upd = update_world
