@@ -16,7 +16,53 @@ function update_game()
 	end
 end
 
-function update_player()
+function process_input(_i)
+	if _i < 4 then
+		local _delta_x = dirx[_i + 1]
+		local _delta_y = diry[_i + 1]
+
+		local _new_x = player.x + _delta_x
+		local _new_y = player.y + _delta_y
+		local _player_moved = false
+		local _action_cost = 0
+
+		if is_valid_map_pos(_new_x, _new_y) then
+			local _tile = mget(_new_x, _new_y)
+			if fget(_tile, 0) then
+				--blocked
+				bump_actor(player, _delta_x, _delta_y, _tile)
+				_upd = update_world
+			else
+				--not blocked
+				move_actor(player, _delta_x, _delta_y)
+				sfx(player_walk_sound)
+				_action_cost = player.move_cost
+				_player_moved = true
+
+				_upd = update_world
+			end
+		end
+
+		if _action_cost > 0 then
+			update_ai(_action_cost)
+		end
+
+		_new_cam_x = cam.x + _delta_x
+		_new_cam_y = cam.y + _delta_y
+
+		if _player_moved then
+			los_dirty = true
+
+			if is_valid_camera_pos(_new_cam_x, _new_cam_y)
+					and is_camera_move_triggered(_delta_x, _delta_y) then
+				move_camera(_delta_x, _delta_y)
+				_upd = update_world
+			end
+		end
+	end
+end
+
+function update_world()
 	update_button_buffer()
 
 	--update los one frame after pathfinding calculations
@@ -25,7 +71,10 @@ function update_player()
 		los_dirty = false
 	end
 
-	animation_timer = min(animation_timer + 0.125, 1)
+	-- animation_timer = min(animation_timer + 0.125, 1)
+	animation_frame += 1
+	animation_timer = animation_frame / animation_frames
+	animation_timer = min(animation_timer, 1)
 
 	if cam.animation then
 		cam.animation(cam, animation_timer)
@@ -36,34 +85,99 @@ function update_player()
 	end
 
 	for i = 1, #killers do
-		local _k = killers[i]
-		if _k.animation then
-			_k.animation(_k, animation_timer)
-		end
+		animate_killer(killers[i], animation_timer)
 	end
 
-	if animation_timer == 1 then
-		animation_timer = 0
+	if animation_frame == animation_frames then
+		animation_frame = 0
+		for i = 1, #killers do
+			killers[i].queued_actions = {}
+			killers[i].action_index = 0
+		end
 		reset_offsets()
 		_upd = update_game
 		update_game()
 	end
 end
 
-function update_ai()
+function update_ai(_time)
 	--killers
 	for i = 1, #killers do
 		local _k = killers[i]
-		_k.path = find_path(_k.x, _k.y, player.x, player.y)
+		_k.available_time += _time
 
-		if _k.path and #_k.path > 2 then
-			local _dest = _k.path[2]
-			local _deltas = get_deltas(_k.x, _k.y, _dest.x, _dest.y)
-			move_actor(_k, _deltas[1], _deltas[2])
+		while true do
+			local _act = _k.get_next_action(_k)
 
-			--remove previous cell from
-			--path (for pathing debug vis)
-			del(_k.path, _k.path[1])
+			if _act.cost == 0 then
+				--waiting: don't bank time
+				--while blocked/adjacent
+				_k.available_time = 0
+				break
+			end
+
+			if _act.cost > _k.available_time then
+				--keep remainder for next turn
+				break
+			end
+
+			commit_action(_k, _act)
+			add(_k.queued_actions, _act)
+			_k.available_time -= _act.cost
+		end
+
+		--set starting offset now so
+		--there's no pop before the
+		--first update_world frame
+		animate_killer(_k, 0)
+	end
+end
+
+--replay queued actions, each
+--getting an equal slice of the
+--animation window. logical pos
+--is already the final cell.
+function animate_killer(_k, _timer)
+	local _q = _k.queued_actions
+	local _n = #_q
+	if _n == 0 then
+		return
+	end
+
+	local _progress = _timer * _n
+	local _idx = min(_n, flr(_progress) + 1)
+	local _p = _progress - (_idx - 1)
+
+	--offset from actions still
+	--to come after this one
+	local _ox, _oy = 0, 0
+	--(only real displacement counts)
+	for j = _idx + 1, _n do
+		_ox -= (_q[j].move_x or 0) * 8
+		_oy -= (_q[j].move_y or 0) * 8
+	end
+
+	local _a = _q[_idx]
+
+	--play sound once as each
+	--action's slice begins
+	if _idx != _k.action_index then
+		_k.action_index = _idx
+		if _a.sound then
+			sfx(_a.sound)
 		end
 	end
+
+	_k.initial_pixel_offset_x = _a.offset_x or 0
+	_k.initial_pixel_offset_y = _a.offset_y or 0
+
+	if _a.animation then
+		_a.animation(_k, _p)
+	else
+		_k.pixel_offset_x = 0
+		_k.pixel_offset_y = 0
+	end
+
+	_k.pixel_offset_x += _ox
+	_k.pixel_offset_y += _oy
 end

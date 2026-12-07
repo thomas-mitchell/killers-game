@@ -52,7 +52,7 @@ function load_map(_m)
         end
     end
 
-    animation_timer = 0
+    animation_frame = 0
     reset_offsets()
     _upd = update_game
 end
