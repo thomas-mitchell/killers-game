@@ -4,6 +4,7 @@ animation_frames = 12
 player_sprite = 1
 killer_sprite = 9
 victim_sprite = 17
+waypoint_sprite = 18
 
 player_walk_sound = 0
 player_attack_sound = 2
