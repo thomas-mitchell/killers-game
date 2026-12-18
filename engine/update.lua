@@ -93,15 +93,15 @@ function update_world()
 		player.animation(player, animation_timer)
 	end
 
-	for i = 1, #killers do
-		animate_killer(killers[i], animation_timer)
+	for i = 1, #actors do
+		animate_actor(actors[i], animation_timer)
 	end
 
 	if animation_frame == animation_frames then
 		animation_frame = 0
-		for i = 1, #killers do
-			killers[i].queued_actions = {}
-			killers[i].action_index = 0
+		for i = 1, #actors do
+			actors[i].queued_actions = {}
+			actors[i].action_index = 0
 		end
 		reset_offsets()
 		_upd = update_game
@@ -111,8 +111,8 @@ end
 
 function update_ai(_time)
 	--killers
-	for i = 1, #killers do
-		local _k = killers[i]
+	for i = 1, #actors do
+		local _k = actors[i]
 		_k.available_time += _time
 
 		while true do
@@ -138,7 +138,7 @@ function update_ai(_time)
 		--set starting offset now so
 		--there's no pop before the
 		--first update_world frame
-		animate_killer(_k, 0)
+		animate_actor(_k, 0)
 	end
 end
 
@@ -146,7 +146,7 @@ end
 --getting an equal slice of the
 --animation window. logical pos
 --is already the final cell.
-function animate_killer(_k, _timer)
+function animate_actor(_k, _timer)
 	local _q = _k.queued_actions
 	local _n = #_q
 	if _n == 0 then

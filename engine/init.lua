@@ -10,7 +10,9 @@ function _init()
 		sprite=1,
 		animation=nil
 	}
-	killers={}
+	--killers={}
+	--victims={}
+	actors={}
 	cam={}
 	grid={}
 	dirx={-1,1,0,0,1,1,-1,-1}
@@ -18,7 +20,6 @@ function _init()
  
 	map_width=32 --simplify to map_size?
 	map_height=32
-	map_coords={{0,0},{32,0}}
 
 	los_range=15
 	build_los_table(los_range)
@@ -44,16 +45,18 @@ end
 
 function init_killer(_i)
 	local _k = killer_props[_i]
-	for i=1,#killers do
-		killers[i].name = _k.name
-		killers[i].health = _k.health
-		killers[i].move_cost = _k.move_cost
-		killers[i].attack_cost = _k.attack_cost
-		killers[i].sprite = _k.sprite
-		killers[i].available_time = 0
-		killers[i].queued_actions = {}
-		killers[i].action_index = 0
-		killers[i].get_next_action = _k.get_next_action
-		killers[i].type = "killer"
+	for i=1,#actors do
+		local a = actors[i]
+		if a.type == "killer" then
+			a.name = _k.name
+			a.health = _k.health
+			a.move_cost = _k.move_cost
+			a.attack_cost = _k.attack_cost
+			a.sprite = _k.sprite
+			a.available_time = 0
+			a.queued_actions = {}
+			a.action_index = 0
+			a.get_next_action = _k.get_next_action
+		end
 	end
 end

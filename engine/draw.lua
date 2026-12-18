@@ -7,13 +7,13 @@ function draw_game()
 	--draw_map()
 	draw_map_los()
 
-	--debug killer paths
-	for i = 1, #killers do
-		debug_draw_killer_path(killers[i])
+	--debug actor paths
+	for i = 1, #actors do
+		debug_draw_killer_path(actors[i])
 	end
 
-	for i = 1, #killers do
-		draw_actor(killers[i])
+	for i = 1, #actors do
+		draw_actor(actors[i])
 	end
 
 	draw_actor(player)
