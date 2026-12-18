@@ -13,7 +13,10 @@ function draw_game()
 	end
 
 	for i = 1, #actors do
-		draw_actor(actors[i])
+		-- todo sight distance check
+		if has_los(player.x, player.y, actors[i].x, actors[i].y) then
+			draw_actor(actors[i])
+		end
 	end
 
 	draw_actor(player)
@@ -58,9 +61,10 @@ function draw_map_los()
 	-- 	end
 	-- end
 
+	local cam_pos = get_camera_pixel_position()
+
 	for i=1, #visible_tiles do
 		local tile = visible_tiles[i]
-		local cam_pos = get_camera_pixel_position()
 		local _cam_x = cam_pos[1]
 		local _cam_y = cam_pos[2]
 

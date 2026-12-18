@@ -1,3 +1,15 @@
+function has_los(x1, y1, x2, y2)
+    local line = los_line(x1, y1, x2, y2)
+    for i = 1, #line do
+        local cell = line[i]
+        if grid[cell.x][cell.y].opaque then
+            return false
+        end
+    end
+    return true
+end
+
+
 -- line of sight, using a table precomputed once at init.
 --
 -- a tile is visible if every cell strictly between the
@@ -27,22 +39,24 @@ function build_los_table(r)
         for dx = -d, d do
             for dy = -d, d do
                 if max(abs(dx), abs(dy)) == d then
-                    local ln = los_line(dx, dy)
+                    local ln = los_line(0, 0, dx, dy)
                     local anchor, first = 0, 1
 
                     -- find the furthest cell whose line is a
                     -- prefix of this one
-                    for i = #ln - 1, 1, -2 do
-                        local key = ln[i] * 64 + ln[i + 1]
+                    for i = #ln, 1, -1 do
+                        local key = ln[i].x * 64 + ln[i].y
                         if is_los_prefix(lines[key], ln) then
-                            anchor, first = index[key], i + 2
+                            anchor, first = index[key], i + 1
                             break
                         end
                     end
 
+                    -- kept flat for speed in calculate_tiles_los
                     local rest = {}
                     for i = first, #ln do
-                        rest[#rest + 1] = ln[i]
+                        rest[#rest + 1] = ln[i].x
+                        rest[#rest + 1] = ln[i].y
                     end
 
                     los_order[#los_order + 1] = { dx, dy, anchor, rest }
@@ -82,14 +96,17 @@ function build_los_table(r)
     los_pass = { [0] = true }
 end
 
--- cells strictly between 0,0 and dx,dy on the bresenham
--- line, as a flat list {x1,y1,x2,y2,...}
-function los_line(dx, dy)
+-- cells strictly between x1,y1 and x2,y2 on the
+-- bresenham line, as a list of points:
+-- { {x=..,y=..}, {x=..,y=..}, ... }
+-- each point is a new table, so avoid calling this in
+-- tight per-frame loops.
+function los_line(x1, y1, x2, y2)
     local cells = {}
-    local x, y = 0, 0
-    local adx, ady = abs(dx), -abs(dy)
-    local sx = dx > 0 and 1 or -1
-    local sy = dy > 0 and 1 or -1
+    local x, y = x1, y1
+    local adx, ady = abs(x2 - x1), -abs(y2 - y1)
+    local sx = x2 > x1 and 1 or -1
+    local sy = y2 > y1 and 1 or -1
     local err = adx + ady
 
     while true do
@@ -102,18 +119,17 @@ function los_line(dx, dy)
             err += adx
             y += sy
         end
-        if x == dx and y == dy then
+        if x == x2 and y == y2 then
             return cells
         end
-        cells[#cells + 1] = x
-        cells[#cells + 1] = y
+        cells[#cells + 1] = { x = x, y = y }
     end
 end
 
 -- true if line a is the start of line b
 function is_los_prefix(a, b)
     for i = 1, #a do
-        if a[i] != b[i] then
+        if a[i].x != b[i].x or a[i].y != b[i].y then
             return false
         end
     end
