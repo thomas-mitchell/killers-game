@@ -76,7 +76,7 @@ function draw_map_los()
 end
 
 function draw_actor(actor)
-	pos = get_tile_pixel_position(actor.x, actor.y)
+	local pos = get_tile_pixel_position(actor.x, actor.y)
 	local p_x = pos[1] + actor.pixel_offset_x
 	local p_y = pos[2] + actor.pixel_offset_y
 	spr(actor.sprite, p_x, p_y, 1, 1, false)

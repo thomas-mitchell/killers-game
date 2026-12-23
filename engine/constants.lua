@@ -27,7 +27,7 @@ killer_props = {
         move_cost = 8,
         attack_cost = 8,
         sprite = 9,
-        get_next_action = ai_advance_and_attack
+        get_next_action = ai_enemy_brute
     }
 }
 

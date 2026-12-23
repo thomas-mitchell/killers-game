@@ -56,8 +56,8 @@ function process_input(_i)
 			update_ai(_action_cost)
 		end
 
-		_new_cam_x = cam.x + _delta_x
-		_new_cam_y = cam.y + _delta_y
+		local _new_cam_x = cam.x + _delta_x
+		local _new_cam_y = cam.y + _delta_y
 
 		if _player_moved then
 			los_dirty = true

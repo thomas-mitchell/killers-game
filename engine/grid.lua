@@ -47,3 +47,7 @@ function get_tile_pixel_position(_x, _y)
 
     return { _px, _py }
 end
+
+function get_tile_manhattan_dist(_x1, _y1, _x2, _y2)
+    return abs(_x1 - _x2) + abs(_y1 - _y2)
+end

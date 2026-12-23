@@ -102,6 +102,8 @@ end
 -- each point is a new table, so avoid calling this in
 -- tight per-frame loops.
 function los_line(x1, y1, x2, y2)
+    if x1 == x2 and y1 == y2 then return {} end
+
     local cells = {}
     local x, y = x1, y1
     local adx, ady = abs(x2 - x1), -abs(y2 - y1)

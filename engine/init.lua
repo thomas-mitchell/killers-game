@@ -12,10 +12,10 @@ function _init()
 	}
 	--killers={}
 	--victims={}
-	actors={}
+	--actors={}
 	cam={}
 	grid={}
-	waypoints={}
+	--waypoints={}
 	dirx={-1,1,0,0,1,1,-1,-1}
     diry={0,0,-1,1,-1,1,1,-1}
  
@@ -58,20 +58,27 @@ function init_killer(_i)
 			a.queued_actions = {}
 			a.action_index = 0
 			a.get_next_action = _k.get_next_action
+            a.state = "init"
 		end
 	end
 end
 
 function load_map(_m)
+    -- restore maps to default state
+    reload(0x1000, 0x1000, 0x2000)
+
     local current_map = map_props[_m]
     local map_x, map_y = current_map.coords[1], current_map.coords[2]
 
     -- reset camera
     cam.min_x = map_x
     cam.min_y = map_y
-
     cam.max_x = cam.min_x + map_width - 16
     cam.max_y = cam.min_y + map_height - 16
+
+    -- reset actors/waypoints
+    actors = {}
+    waypoints = {}
 
     -- populate grid
     player.x, player.y = 0, 0
