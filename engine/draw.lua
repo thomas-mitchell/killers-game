@@ -9,7 +9,8 @@ function draw_game()
 
 	--debug actor paths
 	for i = 1, #actors do
-		debug_draw_killer_path(actors[i])
+		debug_draw_actor_path(actors[i])
+		debug_draw_actor_state(actors[i])
 	end
 
 	for i = 1, #actors do

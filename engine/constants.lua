@@ -24,8 +24,8 @@ killer_props = {
     {
         name = "The Stalker",
         health = 10,
-        move_cost = 8,
-        attack_cost = 8,
+        move_cost = 12,
+        attack_cost = 12,
         sprite = 9,
         get_next_action = ai_enemy_brute
     }

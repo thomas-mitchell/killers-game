@@ -22,3 +22,7 @@ end
 function clamp(value, min_val, max_val)
     return max(min_val, min(value, max_val))
 end
+
+function rand_int(min, max)
+    return flr(rnd(max - min + 1)) + min
+end

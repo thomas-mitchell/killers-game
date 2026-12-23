@@ -5,6 +5,10 @@ function ai_enemy_brute(_actor)
             _actor.state = "chase"
             _actor.target = closest_victim
             return ai_advance_and_attack(_actor, _actor.target)
+        else
+            _actor.waypoint = ai_get_random_waypoint(_actor)
+            _actor.state = "follow_waypoint"
+            return ai_follow_waypoint(_actor)
         end
     elseif _actor.state == "killed_victim" then
         local closest_victim = ai_get_closest_visible_victim(_actor)
@@ -12,13 +16,49 @@ function ai_enemy_brute(_actor)
             _actor.state = "chase"
             _actor.target = closest_victim
             return ai_advance_and_attack(_actor, _actor.target)
+        else
+            _actor.waypoint = ai_get_random_waypoint(_actor)
+            _actor.state = "follow_waypoint"
+            return ai_follow_waypoint(_actor)
         end
-        return ai_do_nothing(_actor)
     elseif _actor.state == "chase" then
         return ai_advance_and_attack(_actor, _actor.target)
+    elseif _actor.state == "follow_waypoint" then
+        local closest_victim = ai_get_closest_visible_victim(_actor)
+        if closest_victim then
+            -- found a target
+            _actor.state = "chase"
+            _actor.target = closest_victim
+            return ai_advance_and_attack(_actor, _actor.target)
+        elseif (_actor.x == _actor.waypoint.x and _actor.y == _actor.waypoint.y) then
+            -- sitting on current waypoint
+            _actor.waypoint = ai_get_random_waypoint(_actor)
+        end
+        return ai_follow_waypoint(_actor)
     end
 end
 
+function ai_follow_waypoint(_actor)
+    _actor.path = find_path(_actor.x, _actor.y, _actor.waypoint.x, _actor.waypoint.y)
+
+    local _dest = _actor.path[2]
+
+    --remove previous cell from
+    --path (for pathing debug vis)
+    del(_actor.path, _actor.path[1])
+
+    return make_move_action(_actor, _dest, _actor.move_cost)
+end
+
+-- return a random waypoint excluding the actors square
+function ai_get_random_waypoint(_actor)
+    local waypoint = waypoints[rand_int(1, #waypoints)]
+    while (waypoint.x == _actor.x and waypoint.y == _actor.y) do
+        waypoint = waypoints[rand_int(1, #waypoints)]
+    end
+
+    return waypoint
+end
 
 function ai_advance_and_attack(_actor, _target)
     _actor.path = find_path(_actor.x, _actor.y, _target.x, _target.y)

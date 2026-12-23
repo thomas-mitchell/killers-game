@@ -93,3 +93,15 @@ function bump_actor(actor, _x, _y, _tile)
 
 	actor.animation = animation_bump
 end
+
+function get_actors_by_type(type)
+	local matches = {}
+	for i=1, #actors do
+		local actor = actors[i]
+		if actor.type == type then
+			add(matches, actor)
+		end
+	end
+
+	return matches
+end

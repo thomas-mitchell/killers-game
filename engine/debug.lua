@@ -36,8 +36,14 @@ function debug_draw_path(path)
 	end
 end
 
-function debug_draw_killer_path(_k)
+function debug_draw_actor_path(_k)
 	if _k.path then
 		debug_draw_path(_k.path)
+	end
+end
+
+function debug_draw_actor_state(_k)
+	if _k.state then
+		print(_k.state, 0, 24, 8)
 	end
 end
