@@ -6,6 +6,14 @@ function ai_enemy_brute(_actor)
             _actor.target = closest_victim
             return ai_advance_and_attack(_actor, _actor.target)
         end
+    elseif _actor.state == "killed_victim" then
+        local closest_victim = ai_get_closest_visible_victim(_actor)
+        if closest_victim then
+            _actor.state = "chase"
+            _actor.target = closest_victim
+            return ai_advance_and_attack(_actor, _actor.target)
+        end
+        return ai_do_nothing(_actor)
     elseif _actor.state == "chase" then
         return ai_advance_and_attack(_actor, _actor.target)
     end
@@ -18,6 +26,7 @@ function ai_advance_and_attack(_actor, _target)
     if _actor.path and #_actor.path == 2 then
         local _attack = make_bump_action("attack", _actor, _actor.path[2], _actor.attack_cost)
         _attack.sound = killer_attack_sound
+
         return _attack
     end
 
@@ -49,7 +58,7 @@ function ai_get_visible_victims(_actor)
 
     for i=1, #actors do
         local _act = actors[i]
-        if _act.type == "victim" and has_los(_actor.x, _actor.y, _act.x, _act.y) then
+        if _act.type == "victim" and not _act.dead and has_los(_actor.x, _actor.y, _act.x, _act.y) then
             add(vis_victims, _act)
         end
     end

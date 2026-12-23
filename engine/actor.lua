@@ -34,6 +34,16 @@ function commit_action(actor, _act)
 		grid[actor.x][actor.y].occupant = actor
 	end
 
+	if _act.name == "attack" and actor.target and actor.target.type == "victim" then
+		local _v = actor.target
+		_v.dead = true
+		grid[_v.x][_v.y].occupant = nil
+		actor.target = nil
+		actor.state = "killed_victim"
+	end
+
+	-- TODO handle attacking player
+
 	--non-movement effects (damage
 	--etc) can go here, keyed on
 	--_act.name

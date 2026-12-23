@@ -140,6 +140,11 @@ function update_ai(_time)
 		--first update_world frame
 		animate_actor(_k, 0)
 	end
+
+	-- remove killed victims
+	for i = #actors, 1, -1 do
+		if actors[i].dead then deli(actors, i) end
+	end
 end
 
 --replay queued actions, each
