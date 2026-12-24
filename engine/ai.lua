@@ -22,6 +22,19 @@ function ai_enemy_brute(_actor)
             return ai_follow_waypoint(_actor)
         end
     elseif _actor.state == "chase" then
+        local closest_victim = ai_get_closest_visible_victim(_actor)
+        if _actor.target.dead then
+            if closest_victim then
+                _actor.target = closest_victim
+            else
+                _actor.state = "follow_waypoint"
+                _actor.waypoint = ai_get_random_waypoint(_actor)
+                return ai_follow_waypoint(_actor)
+            end
+        elseif closest_victim and _actor.target != closest_victim then
+            -- found closer target
+            _actor.target = closest_victim
+        end
         return ai_advance_and_attack(_actor, _actor.target)
     elseif _actor.state == "follow_waypoint" then
         local closest_victim = ai_get_closest_visible_victim(_actor)
@@ -41,7 +54,12 @@ end
 function ai_follow_waypoint(_actor)
     _actor.path = find_path(_actor.x, _actor.y, _actor.waypoint.x, _actor.waypoint.y)
 
-    local _dest = _actor.path[2]
+    local _dest = _actor.path and _actor.path[2]
+    if not _dest or _dest.occupant then
+        -- blocked: try somewhere else next turn
+        _actor.waypoint = ai_get_random_waypoint(_actor)
+        return ai_do_nothing(_actor)
+    end
 
     --remove previous cell from
     --path (for pathing debug vis)
