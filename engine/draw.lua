@@ -9,8 +9,11 @@ function draw_game()
 
 	--debug actor paths
 	for i = 1, #actors do
-		debug_draw_actor_path(actors[i])
-		debug_draw_actor_state(actors[i])
+		if actors[i].type == "killer" then
+			debug_draw_actor_path(actors[i])
+			debug_draw_actor_state(actors[i])
+			draw_killer_health(actors[i], 0, 112)
+		end
 	end
 
 	for i = 1, #actors do
@@ -22,11 +25,30 @@ function draw_game()
 
 	draw_actor(player)
 
+	draw_player_health(0, 120)
+
 	--debug_show_occupied()
 
 	debug_draw_cpu()
 
 	print(debug_message, 0, 0, 8)
+end
+
+function draw_player_health(_x, _y)
+	for i=1, player.health do
+		spr(19, _x + (i-1)*9, _y)
+	end
+end
+
+function draw_killer_health(_k, _x, _y)
+	palt(0, false) -- black is opaque
+	palt(7, true) -- white is transparent
+
+	for i=1, _k.health do
+		spr(20, _x + (i-1)*9, _y)
+	end
+
+	palt() -- reset transparency for later draw calls
 end
 
 function draw_map()

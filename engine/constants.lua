@@ -13,7 +13,7 @@ killer_attack_sound = 1
 character_props = {
     {
         name = "The Athlete",
-        health = 6,
+        health = 8,
         move_cost = 10,
         attack_cost = 10,
         sprite = 1
